@@ -7,19 +7,23 @@ profile (which defines a flat `Points` patrol), a quest profile lays out an orde
 
 A quest profile can run two ways:
 
-- **Loaded directly** from the **Profiles** browser → the bot runs the *whole* quest
+- **Loaded directly** from the **Profiles** menu → the bot runs the *whole* quest
   (pick up → every objective → turn in) and stops when the quest is complete.
 - **Driven by a [Task Routine](/en/developer/tasks/task-routines)** → either one task per phase
   (`Run Quest Phase`) or the whole quest in one task (`Run Full Quest`).
 
 ## File shape
 
-Quest profiles live under `Profiles/` — a common layout is
-`Profiles/{Expansion}/Questing/{Name}.lua`. The filename is free-form; a handy convention is
-`<questid>_<Name>.lua`.
+Quest profiles live under `Profiles/`, in any folder you like. Folder names carry no
+meaning; a quest profile that only a routine loads belongs in a helper folder whose name
+starts with `_` or `@`, and needs no Meta block. A profile players load from the Library
+starts with a Meta block (see [The Library](/en/developer/library)). The filename is
+free-form, but never starts with `_` or `@`; a handy convention is `<questid>_<Name>.lua`.
+
+Declare a local `Profile` table and return it at the end of the file.
 
 ```lua
-Profile = {
+local Profile = {
     Name = "Cutting_Teeth",
     Type = "QUESTING",
     Executecodeorder = {
@@ -52,6 +56,7 @@ Profile = {
         },
     },
 }
+return Profile
 ```
 
 ## The `Executecodeorder` block
@@ -118,7 +123,7 @@ the bot to anchor combat to a fixed point.
 
 ```lua
 -- PickUp/TurnIn: Gornek (3143). Obj 1: kill Mottled Boars (3098).
-Profile = {
+local Profile = {
     Name = "Cutting_Teeth",
     Type = "QUESTING",
     Executecodeorder = {
@@ -137,9 +142,10 @@ Profile = {
         },
     },
 }
+return Profile
 ```
 
-Loading this from the Profiles browser makes the bot accept the quest at Gornek, kill
+Loading this from the Profiles menu makes the bot accept the quest at Gornek, kill
 Mottled Boars until objective 1 is done, then return to Gornek to turn it in — then stop.
 
 ## Best practices
