@@ -1,6 +1,7 @@
 # The Library
 
-The **Library** is where players find and load profiles, routines and rotations. It
+The **Library** is where players find and load profiles, routines and rotations. It is
+the **Catalog** page of the **Profiles**, **Routines** and **Rotation** menus. It
 shows **cards**, sorted into a fixed list of **categories**. A card comes from the
 **Meta block** at the top of a file. This page explains how to write one, how
 folders work, and how to choose categories and titles.
@@ -137,11 +138,25 @@ Hardcore player sees only content that lists it.
 
 ### What players see
 
-- The Library opens filtered for the player's client, faction and class. A card
-  that does not fit is hidden. **Show all** reveals it, with Load switched off and
-  the reason.
-- A tab, category or subcategory shows only when it holds at least one card.
-- Search finds cards by their titles. File names are never shown or searched.
+- **Source** switches between **Server** (the files of the player's products) and
+  **Local** (files in `Nexor_User`, including disk products). On **Local**, two icons
+  switch between the **Library** and the **File explorer**.
+- Profiles and routines are filtered by client and faction; `classes` hides none of
+  them. Rotations are filtered by client, class and expansion.
+- On **Rotation**, the **Class** field starts with the character's class. Another
+  class can be picked to look at its cards, but they cannot be loaded.
+- A card that does not fit is hidden. **Show all** reveals it, greyed and with Load
+  switched off. On **Rotation** it adds other game versions and expansions, not other
+  classes.
+- **Show hidden** (Profiles and Routines) also lists shared helper files (`@` folders)
+  that have no card.
+- A category or subcategory shows only when it holds at least one card.
+- Left-click loads a card at once, also while the bot runs. Right-click opens a menu
+  with **Show details**, Load and the favorite. The details show the file path.
+- **Favorites** is a category of its own. Stars are saved per character.
+- Search looks at the titles of profiles; at the titles, products and steps of
+  routines; and at the titles, products, classes, game versions and file paths of
+  rotations.
 - A card with a category the player's bot does not know yet is hidden.
 
 ## One file, several cards
@@ -163,23 +178,32 @@ that category.
 ## Folders
 
 Folder names carry no meaning. Game version, faction and class come from the Meta
-block, never from a folder named after an expansion, a faction or a class. Every Lua
-file below a content folder (`Profiles`, `Routines`, `Rotations`) is delivered with
-the next release. Only three folder rules exist, decided by the folder's name at any
-depth:
+block, never from a folder named after an expansion, a faction or a class. A product
+delivers a content folder with one line in its `nexor-config.json`:
+
+```json
+{"type": "profile", "folder": "Profiles"},
+{"type": "routine", "folder": "Routines"},
+{"type": "rotation", "folder": "Rotations"}
+```
+
+Every Lua file below such a folder is delivered with the next release. Only three
+folder rules exist, decided by the folder's name at any depth:
 
 | Folder | Rule |
 | --- | --- |
 | `Drafts`, or a name starting with `.` | Never delivered. Keep unfinished work here. |
-| A name starting with `_` | **Internal helper folder.** Its files are delivered and loaded by other files, for example by a routine step. They never get a card, and a card in such a file fails the check. |
-| A name starting with `@` | **Shared helper folder.** Its files are delivered and get a card only when their Meta block has a display place. |
+| A name starting with `_` | **Internal helper folder.** Its files are delivered and loaded by other files, for example by a routine step. They never get a card, and a card in such a file fails the check. No switch lists them in the Library. |
+| A name starting with `@` | **Shared helper folder.** Its files are delivered and get a card only when their Meta block has a display place. Without one, **Show hidden** lists them. |
+
+A `_` folder anywhere in the path wins over an `@` folder.
 
 No Lua file name below a content folder may start with `_` or `@`. A file in a
 helper folder may have a Meta block, but never needs one.
 
 A file without a valid Meta block is still delivered and still loads from a routine
-step. It gets no card. Your own files without one can still be started from **Local
-Folders**.
+step. It gets no card. Your own files without one can still be started from the **File
+explorer** (Source **Local**).
 
 ## Categories
 
@@ -268,8 +292,7 @@ Titles are in English.
 The check runs in three places, with the same rules:
 
 - **In the game**, when you save in the Creator and with its **Check** button. Edit
-  on a problem jumps to the field. The Check button also fills in missing IDs in a
-  hand-written file.
+  on a problem jumps to the field. Saving fills in missing IDs.
 - **On pull requests** in the Nexor repository: a broken Meta block fails the check.
 - **On the server**, when a product is released. A broken Meta block never stops a
   release: the file is still delivered, it gets no card, and the developer gets a
@@ -279,5 +302,9 @@ The check runs in three places, with the same rules:
 
 - **Profiles:** the Creator's META tab writes the block for you. The category picker
   shows the guidelines above next to each category.
-- **Rotations:** choose **Edit metadata** on a local rotation in the Library.
-- **Routines:** open the routine in the Organizer and use **Edit catalog details**.
+  On a local card, the right-click entry **Edit metadata** opens the block alone.
+- **Rotations:** right-click a local rotation's card and choose **Edit metadata**.
+- **Routines:** right-click a local routine's card and choose **Edit catalog details**,
+  or use that button in the Organizer.
+
+Only local files can be edited this way. Delivered files are read-only in the game.

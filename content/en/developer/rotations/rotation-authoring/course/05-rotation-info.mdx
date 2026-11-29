@@ -21,12 +21,13 @@ local NX = ...
 ```
 
 A rotation needs `clients`, `expansions`, `classes` and at least one card. The
-Rotations tab shows the card only when the player's client is listed, the expansion
-that client is on is listed, and the character's class is listed.
+**Rotation → Catalog** page shows the card only when the player's client is listed, the
+expansion that client is on is listed, and the class in its **Class** field is listed.
+That field starts with the character's own class.
 
 Keep the block plain data. Choose the `id` once and never change it: your rotation
 settings are stored under it, so they survive a rename or a move of the file. A
-rotation without a Meta block still loads from **Local Folders**; it just has no
-card. Every field and rule is on [The Library](/en/developer/library) page.
+rotation without a Meta block still loads from the **File explorer** (Source
+**Local**); it just has no card. Every field and rule is on [The Library](/en/developer/library) page.
 
 Next: [declare user toggles](./06-toggles).

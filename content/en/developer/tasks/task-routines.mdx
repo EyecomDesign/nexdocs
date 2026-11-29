@@ -6,7 +6,7 @@ profile says *what to do in one place*, a routine strings several profiles and a
 together into a full play session.
 
 Your routines live under `scripts/Nexor_User/Routines/{Name}.lua`. Load them from
-the **Tasks → Library** tab, titled **Routines Library**. On startup, the bot moves
+**Routines → Catalog** with Source **Local**. On startup, the bot moves
 files from the old `Nexor_User/Tasks/Routines/` folder into `Nexor_User/Routines/`.
 If both folders contain the same filename, it keeps both files and warns you.
 
@@ -56,7 +56,7 @@ The Meta block is plain data and is never run. It needs `schema`, `id`, `clients
 `factions` and at least one card in `display`; `expansions`, `classes`, `zones` and
 `requires` are optional. The routine table itself holds no catalog fields. Edit the
 block in the Organizer with **Edit catalog details**. A routine without a Meta block
-still loads from a routine step and from **Local Folders**; it just has no card. A
+still loads from a routine step and from the **File explorer**; it just has no card. A
 change to the Meta block keeps a character's saved progress: progress depends only on
 the steps. Fields, categories and author guidelines are on [The Library](/en/developer/library).
 
@@ -134,7 +134,7 @@ implemented.
 Routines and directly-loaded profiles are **mutually exclusive** top-level modes:
 
 - Loading a **routine** clears any directly-loaded profile and the routine takes over.
-- Loading a **profile** directly from the Profiles browser clears the active routine.
+- Loading a **profile** directly from the **Profiles** menu clears the active routine.
 
 The active routine is **persisted across `/reload`** — on reload it is re-loaded (in
 preference to the last profile) so its logic keeps driving, and the bot auto-starts only if
