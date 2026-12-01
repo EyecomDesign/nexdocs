@@ -36,3 +36,38 @@ For just the count, assign the first return to one local. For just the list, use
 `local _, enemies = NX.UnitManager.GetActiveEnemiesInRange(10)`.
 Before forwarding the count into another function, assign it to a local; Lua can
 otherwise forward both returns as separate arguments.
+
+## Time to die
+
+`unit:TTD(fallback)` returns the estimated seconds until a unit dies if it keeps
+losing health at its recent pace. Damage from everyone counts. It never blocks
+or changes a cast.
+
+| Result | When |
+| --- | --- |
+| Seconds, 0 or more | The time is known. A dead unit is `0`. |
+| `fallback`, or `nil` without one | Unknown: no recent kill and no measured pace, the unit is gone, its health cannot be read, or it is a training dummy. |
+
+Unknown is not zero. Always pass a fallback or check for `nil`: comparing `nil`
+with a number is a Lua error. The fallback decides what your check does while
+the time is unknown.
+
+```lua
+-- Normal DoT: cast while unknown, skip when the mob dies too soon
+Target:TTD(CORRUPTION_MIN_TTD) >= CORRUPTION_MIN_TTD
+-- Long effect: skip while unknown
+Target:TTD(0) > 60
+```
+
+As a rule of thumb, use two thirds of the DoT's duration as the minimum. You
+choose the value.
+
+The first estimate of a fight uses the median pace of your last 10 kills at the
+current group size. It is saved per character and survives a reload. The mob's
+own measured pace gradually replaces it. Enemy players and their pets, and units
+whose maximum health reads exactly 100 (maybe a percentage), use only their own
+measured pace.
+
+Nothing runs until a rotation asks for the first time. Seconds of walking to the
+mob are not part of the estimate, so it is too short at the pull and better from
+the first hit on.
