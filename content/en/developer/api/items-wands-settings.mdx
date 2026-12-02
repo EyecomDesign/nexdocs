@@ -28,6 +28,51 @@ end
 
 Supply the client/flavor's actual enchant ID when calling this helper.
 
+## `NX.Item.GetWeaponEnchant(hand)`
+
+Pass `"mainhand"` or `"offhand"` to read one equipped slot. Check
+`available` and `isWeapon` before using the result. A weapon is known to be
+bare when `available` is true and `hasEnchant` is false. When an enchant
+is present, `enchantId` identifies it and `expirationMs` is the remaining
+duration in milliseconds.
+
+## `NX.Item.ApplyWeaponItem(itemID, hand, expectedEnchantIds, replaceExisting)`
+
+Requests a bag item that applies a temporary enchant to one equipped weapon.
+Pass a list of expected enchant IDs and use an eligible, already bound weapon.
+Set `replaceExisting` to true only after checking that the current effect may
+be replaced. For poison upkeep, only replace a recognized poison from another
+family. Leave oils, sharpening stones, and unknown effects alone.
+
+The item and spell APIs share one request. A call while one is pending returns
+that request, so check its `itemID` and `hand` before treating it as yours.
+Poll `NX.Item.GetWeaponEnchantApplication()` on later pulses.
+
+| Status | Meaning |
+| --- | --- |
+| `idle` | No request has been made. |
+| `blocked` | The request was refused before an item was used. Read `reason` for the cause. |
+| `pending` | The request is in progress. Yield the pulse while it owns the work. |
+| `confirmed` | The expected enchant was observed on the requested weapon. |
+| `failed` | The request ended without confirmation. Read `reason` before retrying. |
+
+If a new request is blocked by `player-moving`, pause normal navigation and
+retry after stopping. Renew the pause while your request is pending and resume
+navigation when your work ends. Cancel your request with
+`NX.Item.CancelWeaponEnchantApplication()` when combat or an engagement
+interrupts it. The framework handles the item's targeting cursor and any
+matching replacement prompt.
+
+`NX.Tables.Items.WeaponPoisons` provides the data by client and family, such
+as `NX.Tables.Items.WeaponPoisons.TBC.Instant`. Each read returns a copy.
+Ranks are ordered weakest first, with `itemID`, `enchantId`, and
+`requiredLevel` for each rank. Pick a rank the character can use that is
+already in the bags.
+
+TBC Combat Reworked uses this API for poison upkeep. The Forever poison
+table supplies item data. Applying those poisons on Forever remains
+unsupported while the client cannot identify the item's targeting cursor.
+
 ## `NX.Item.EquipItemByID(itemId)`
 
 Takes a positive integer item ID; invalid IDs return `false`. The numeric ID is
