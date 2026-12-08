@@ -1,0 +1,57 @@
+# Logging
+
+Scripts write to the Nexor log through `NX.Log`. Use it instead of the game's
+`print`. The [public API](https://github.com/NexorSystem/NexorBot/blob/112753aae/Public/PublicAPIs.lua) defines these calls.
+
+Each call takes any number of arguments. Every argument is turned into text, and
+the parts are joined with spaces, the same way the bot writes its own lines. The
+calls return nothing.
+
+Start the text with your own tag, for example `"[Hunter quest] ..."`, so a reader
+can tell which script wrote the line.
+
+## `NX.Log.Info(...)`
+
+Normal information.
+
+```lua
+NX.Log.Info("[Hunter quest] Turned in quest", 754)
+```
+
+## `NX.Log.Warning(...)`
+
+Something the user should act on.
+
+```lua
+if NX.Item.GetItemCount(2512) < 200 then
+    NX.Log.Warning("[Hunter quest] Low on arrows:", NX.Item.GetItemCount(2512))
+end
+```
+
+## `NX.Log.Error(...)`
+
+Something failed.
+
+```lua
+if not NX.Gossip.SelectOption(optionID) then
+    NX.Log.Error("[Hunter quest] Could not pick gossip option", optionID)
+end
+```
+
+## `NX.Log.Debug(...)`
+
+Detail for tracing. These lines show only while Debug Mode is on, so a trace can
+stay in the script without filling the log for everyone else.
+
+```lua
+NX.Log.Debug("[Hunter quest] Step", stepIndex, "of", #steps)
+```
+
+## `NX.Log` and `print`
+
+- `NX.Log` is the same for every script kind: rotations, profiles, routines and
+  plugins all get it.
+- Quest profiles must not use `print`. A rotation trace you keep should use
+  `NX.Log.Debug`.
+- `NX.Debug.Log` (separate log topics) is not part of the public `NX` table. A
+  script that calls it must check that it exists first.

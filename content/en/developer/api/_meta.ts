@@ -10,4 +10,6 @@ export default {
   pets: "Pets",
   "items-wands-settings": "Items, wands, and settings",
   movement: "Movement",
+  gossip: "Gossip",
+  logging: "Logging",
 };

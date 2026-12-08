@@ -19,6 +19,8 @@ reference; the rotation course explains how to combine the same contracts.
 | `NX.Options`     | Live user option values                            | [Environment](./environment)                         |
 | `NX.Bot`         | Bot substates and action state                     | [Bot state and unlocked calls](./bot-and-unlock)     |
 | `NX.Distance`    | Straight-line and walking distance queries         | [Distance](./distance)                               |
+| `NX.Gossip`      | The open NPC gossip menu                           | [Gossip](./gossip)                                   |
+| `NX.Log`         | Lines in the Nexor log (use instead of `print`)    | [Logging](./logging)                                 |
 
 ## Public NX functions
 
@@ -47,6 +49,14 @@ reference; the rotation course explains how to combine the same contracts.
 | `NX.Movement.StopMovement()`                       | Cancel the active route                           | [Movement](./movement)                               |
 | `NX.Movement.FaceToPosition(...)`                  | Hand facing back to a position                    | [Movement](./movement)                               |
 | `NX.Movement.SetRotationMovementOverride(...)`     | Claim or release a short route                    | [Movement](./movement)                               |
+| `NX.Gossip.IsOpen()`                               | Read whether the gossip window is open            | [Gossip](./gossip)                                   |
+| `NX.Gossip.GetText()`                              | Read the text of the open gossip page             | [Gossip](./gossip)                                   |
+| `NX.Gossip.GetOptions()`                           | List the options of the open gossip menu          | [Gossip](./gossip)                                   |
+| `NX.Gossip.SelectOption(gossipOptionID)`           | Pick one gossip option                            | [Gossip](./gossip)                                   |
+| `NX.Log.Info(...)`                                 | Write an information line to the Nexor log        | [Logging](./logging)                                 |
+| `NX.Log.Warning(...)`                              | Write a warning line to the Nexor log             | [Logging](./logging)                                 |
+| `NX.Log.Error(...)`                                | Write an error line to the Nexor log              | [Logging](./logging)                                 |
+| `NX.Log.Debug(...)`                                | Write a line shown only in Debug Mode             | [Logging](./logging)                                 |
 
 The [enemy count/list helpers](./units-and-targets#enemy-counts-and-lists),
 [bot state calls and Unlock](./bot-and-unlock), [distance queries](./distance),

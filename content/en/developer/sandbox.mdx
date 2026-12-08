@@ -336,7 +336,7 @@ name without the slash. The handler receives the text after the command.
 local NX, Product = ...
 
 NX.ChatCommand.Register("demo", function(text)
-    print("demo got: " .. text)
+    NX.Log.Info("[demo] got: " .. text)
 end)
 ```
 
