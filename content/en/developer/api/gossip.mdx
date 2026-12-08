@@ -1,0 +1,65 @@
+# Gossip
+
+`NX.Gossip` works on the open gossip menu of an NPC: the window with text and a
+list of options such as "Let me browse your goods". The
+[public API](https://github.com/NexorSystem/NexorBot/blob/112753aae/Public/PublicAPIs.lua) defines these calls.
+
+## `NX.Gossip.IsOpen()`
+
+Returns `true` while the gossip window is shown, also when the page has text
+but no options. Returns `false` otherwise.
+
+```lua
+if not NX.Gossip.IsOpen() then
+    return -- talk to the NPC first
+end
+```
+
+## `NX.Gossip.GetText()`
+
+Returns the text of the open gossip page (`C_GossipInfo.GetText`, or the old
+`GetGossipText` on a client without it). Returns `nil` when no page is open.
+
+```lua
+local text = NX.Gossip.GetText()
+if text and text:find("Thrall") then
+    NX.Log.Debug("[Quest] Gossip page mentions Thrall")
+end
+```
+
+## `NX.Gossip.GetOptions()`
+
+Returns a list of the options on the open menu. The list is empty when no menu
+is open. Each row has these fields:
+
+| Field            | Meaning                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| `gossipOptionID` | What `NX.Gossip.SelectOption` takes. `nil` when the option cannot be picked |
+| `name`           | Option text                                                                 |
+| `icon`           | Option icon, as the client gives it (FileDataID or texture path)            |
+| `type`           | The client's own option type                                                |
+| `kind`           | `"vendor"`, `"trainer"`, `"binder"`, `"taxi"`, `"banker"`, ... or `nil`     |
+
+On an old client without `C_GossipInfo`, the id is the option's position in the
+list. A modern option often has no `type`; `kind` then comes from the icon (the
+merchant icon is `132060`).
+
+A modern row also keeps every other field the client gives, unchanged. Examples
+are `overrideIconID`, `isDisabled`, `status` and `flags`. Check that such a
+field exists before you use it, because an old client does not send it.
+
+```lua
+for _, option in ipairs(NX.Gossip.GetOptions()) do
+    if option.kind == "vendor" and option.gossipOptionID and not option.isDisabled then
+        NX.Gossip.SelectOption(option.gossipOptionID)
+        break
+    end
+end
+```
+
+## `NX.Gossip.SelectOption(gossipOptionID)`
+
+Picks one option of the open menu (`C_GossipInfo.SelectOption`, or the old
+`SelectGossipOption`). Takes a `gossipOptionID` from `GetOptions()`. Returns
+`false` when the id is not a number or the client has no call for it; `true`
+means the request was sent.
